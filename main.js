@@ -1850,6 +1850,7 @@ function render() {
   if (state.modal) focusModalInput();
   if (state.modal && (state.modal.type === "file" || state.modal.type === "actual-time")) scrollDurationSelection();
   initNoteToggles();
+  updateToTopBtn();
 }
 
 function focusModalInput() {
@@ -2632,7 +2633,7 @@ function renderHistoryStatsCard(stats) {
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:14px; padding-top:16px; border-top:1px solid var(--border-soft);">
         <div>
           <div class="t-muted-sm">بدأت يوم</div>
-          <div style="font-size:15px; font-weight:700; margin-top:2px;">${esc(formatDateLabel(stats.firstDate))}</div>
+          <div class="hist-jump-text" style="font-size:15px; font-weight:700; margin-top:2px;" onclick="jumpToHistoryDay('${stats.firstDate}')" title="روح لأول يوم في السجل">${esc(formatDateLabel(stats.firstDate))}</div>
         </div>
         <div>
           <div class="t-muted-sm">بقالك</div>
@@ -2682,14 +2683,26 @@ function renderHistory() {
   return `
     <div style="display:flex; flex-direction:column; gap:14px;">
       ${stats ? renderHistoryStatsCard(stats) : ""}
+      <div class="dash-card" style="padding:14px 18px;">
+        <div class="row-between">
+          <div class="row-8"><i data-lucide="calendar" class="ico-15" style="color:var(--accent);"></i><span style="font-weight:700; font-size:13.5px;">روح ليوم معين</span></div>
+          <input id="hist-jump-date" type="date" class="field-input" style="width:auto; padding:7px 10px;" min="${dates[dates.length - 1]}" max="${dates[0] > todayStr() ? dates[0] : todayStr()}" onchange="jumpToHistoryDate(this.value)">
+        </div>
+        <div id="hist-jump-msg" class="t-faint-sm" style="margin-top:6px; min-height:14px;"></div>
+      </div>
       ${dates
         .map((date) => {
           const entries = groups[date].slice().sort((a, b) => (b.time || "").localeCompare(a.time || ""));
+          const dayMin = historyDaySummary(date).minutes;
           return `
-        <div class="dash-card" style="padding:16px 18px;">
+        <div id="hist-day-${date}" class="dash-card hist-day" style="padding:16px 18px;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
             <div style="font-weight:800; font-size:14.5px;">${esc(formatDateLabel(date))}</div>
-            <span class="mono t-faint-sm">${entries.length} ${entries.length === 1 ? "مهمة" : "مهام"}</span>
+            <div class="row-8">
+              ${dayMin ? `<span class="t-faint-sm row" style="gap:3px;" title="إجمالي وقت مهام اليوم"><i data-lucide="clock" class="ico-11"></i> ${formatDurationShort(dayMin)}</span>` : ""}
+              <span class="mono t-faint-sm">${entries.length} ${entries.length === 1 ? "مهمة" : "مهام"}</span>
+              <button class="btn-ghost btn-xs row" onclick="copyHistoryDay('${date}')" title="انسخ إنجازات اليوم كرسالة"><i data-lucide="copy" class="ico-12"></i> <span id="hist-copy-label-${date}">نسخ الإنجازات</span></button>
+            </div>
           </div>
           <div style="display:flex; flex-direction:column; gap:6px;">
             ${entries.map(renderHistoryRow).join("")}
@@ -2697,6 +2710,7 @@ function renderHistory() {
         </div>`;
         })
         .join("")}
+      <button id="to-top-btn" class="to-top-btn" onclick="scrollToTopSmooth()" title="لفوق"><i data-lucide="arrow-up" class="ico-16"></i></button>
     </div>
   `;
 }
@@ -2712,6 +2726,127 @@ function formatDateLabel(dateStr) {
   if (dateStr === yest) return `أمس — ${label}`;
   return label;
 }
+/* ---------------- history: navigation + per-day achievements message ---------------- */
+function prefersReducedMotion() {
+  return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function jumpToHistoryDay(date) {
+  const el = document.getElementById(`hist-day-${date}`);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  el.classList.remove("hist-flash");
+  void el.offsetWidth; // restart the highlight if it is already running
+  el.classList.add("hist-flash");
+  setTimeout(() => el.classList.remove("hist-flash"), 1700);
+  return true;
+}
+// any date → that day's card, or (when the day has nothing logged) the closest day that does, saying so
+function jumpToHistoryDate(value) {
+  if (!value) return;
+  const msg = document.getElementById("hist-jump-msg");
+  const dates = [...new Set((state.history || []).map((h) => h.date))];
+  if (!dates.length) return;
+  let target = value;
+  if (!dates.includes(value)) {
+    const v = dateStrToDate(value).getTime();
+    target = dates.slice().sort((a, b) => Math.abs(dateStrToDate(a) - v) - Math.abs(dateStrToDate(b) - v) || b.localeCompare(a))[0];
+  }
+  if (msg) msg.textContent = target === value ? "" : `مفيش إنجازات يوم ${formatDateLabel(value)} — ده أقرب يوم فيه سجل`;
+  jumpToHistoryDay(target);
+}
+function scrollToTopSmooth() {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+function updateToTopBtn() {
+  const b = document.getElementById("to-top-btn");
+  if (b) b.classList.toggle("show", window.scrollY > 500);
+}
+window.addEventListener("scroll", updateToTopBtn, { passive: true });
+
+// one day, chronologically: each entry with the time it took (actual if recorded, else planned) and, for test files, the grade
+function historyDaySummary(date) {
+  const entries = (state.history || []).filter((h) => h.date === date).slice().sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  let minutes = 0, tests = 0, qTotal = 0, qCorrect = 0;
+  const items = entries.map((h) => {
+    const file = findFileById(h.fileId); // existing helper: returns the file itself (or null if it was deleted)
+    const actual = file ? fileActualMin(file) : 0;
+    const mins = file ? actual || fileDurationMin(file) : 0;
+    const cat = state.categories.find((c) => c.name === (file ? file.category : h.category));
+    const grade = categoryIsTest(cat) ? gradeForFile(h.fileId) : null;
+    minutes += mins;
+    if (grade && grade.totalQuestions) {
+      tests++;
+      qTotal += grade.totalQuestions;
+      qCorrect += grade.correctCount;
+    }
+    return { h, mins, isActual: !!actual, grade: grade && grade.totalQuestions ? grade : null };
+  });
+  return { date, items, minutes, tests, qTotal, qCorrect };
+}
+function questionsText(n) {
+  return arPlural(n, "سؤال", "سؤالين", "أسئلة", "سؤال");
+}
+function gradeText(g) {
+  return `حليت ${questionsText(g.totalQuestions)} وجبت ${g.correctCount} (${gradeItemPct(g)}%)`;
+}
+function buildHistoryDayText(date) {
+  const s = historyDaySummary(date);
+  if (!s.items.length) return "";
+  const label = dateStrToDate(date).toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const head = [`أنجزت ${arPlural(s.items.length, "مهمة", "مهمتين", "مهام", "مهمة")}`];
+  if (s.minutes) head.push(`⏱ ${formatDurationLong(s.minutes)}`);
+  if (s.tests) head.push(`📝 ${gradeText({ totalQuestions: s.qTotal, correctCount: s.qCorrect })}`);
+  const lines = [`✅ إنجازاتي — ${label}`, "", head.join("  •  "), ""];
+  const bySubject = [];
+  s.items.forEach((it) => {
+    let g = bySubject.find((x) => x.name === it.h.subjectName);
+    if (!g) bySubject.push((g = { name: it.h.subjectName, items: [] }));
+    g.items.push(it);
+  });
+  bySubject.forEach((g) => {
+    lines.push(`${g.name} (${g.items.length}):`);
+    g.items.forEach((it) => {
+      const extra = [];
+      if (it.mins) extra.push(`⏱ ${formatDurationLong(it.mins)}${it.isActual ? " (فعلي)" : ""}`);
+      if (it.grade) extra.push(`📝 ${gradeText(it.grade)}`);
+      lines.push(`- ${it.h.title}${extra.length ? ` — ${extra.join("  •  ")}` : ""}`);
+    });
+    lines.push("");
+  });
+  if (s.minutes && s.items.some((it) => !it.mins)) lines.push("⏱ الوقت محسوب للمهام اللي ليها مدة بس");
+  lines.push("كمّل كده 💪");
+  return lines.join("\n");
+}
+async function copyHistoryDay(date) {
+  const text = buildHistoryDayText(date);
+  if (!text) return;
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    try {
+      const tmp = document.createElement("textarea");
+      tmp.value = text;
+      tmp.style.position = "fixed";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(tmp);
+    } catch (e2) {
+      ok = false;
+    }
+  }
+  const label = document.getElementById(`hist-copy-label-${date}`);
+  if (!label) return;
+  label.textContent = ok ? "اتنسخ ✓" : "معرفتش أنسخ";
+  setTimeout(() => {
+    const l = document.getElementById(`hist-copy-label-${date}`);
+    if (l) l.textContent = "نسخ الإنجازات";
+  }, 2000);
+}
+
 function renderHistoryRow(h) {
   const catColor = getCategoryColor(h.category);
   return `

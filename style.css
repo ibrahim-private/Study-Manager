@@ -848,3 +848,64 @@ textarea.field-input {
   background: var(--accent-soft);
   color: #fff;
 }
+
+/* --- history: jump-to-day highlight, clickable start date, date input, back-to-top button --- */
+.hist-day {
+  scroll-margin-top: 16px;
+}
+.hist-flash {
+  animation: histFlash 1.6s ease;
+}
+@keyframes histFlash {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30%,
+  70% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+}
+.hist-jump-text {
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+input[type="date"].field-input {
+  color-scheme: dark;
+}
+.to-top-btn {
+  position: fixed;
+  left: 20px;
+  bottom: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  z-index: 40;
+}
+.to-top-btn.show {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hist-flash {
+    animation: none;
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+}
