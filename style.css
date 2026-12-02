@@ -1014,3 +1014,146 @@ input[type="date"].field-input {
     max-width: calc(100vw - 24px);
   }
 }
+
+/* ---------------- categories management modal (إدارة التصنيفات) ----------------
+   Header icons and row toggles share .cat-grid so the columns always line up. */
+.cat-modal {
+  width: 520px;
+  max-width: 95vw;
+  max-height: 88vh;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+.cat-list {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -6px 14px;
+  padding: 0 6px;
+}
+.cat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 68px repeat(3, 42px);
+  align-items: center;
+}
+.cat-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding: 2px 0 8px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-head-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.cat-row {
+  min-height: 50px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.cat-row:last-child {
+  border-bottom: none;
+}
+.cat-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.cat-name-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cat-actions {
+  display: flex;
+  align-items: center;
+}
+.cat-act {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.cat-act.danger {
+  color: rgba(242, 121, 91, 0.8);
+}
+.cat-act.danger:hover {
+  color: #f2795b;
+  background: rgba(242, 121, 91, 0.12);
+}
+.cat-tog {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    border-color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-tog svg {
+  width: 17px;
+  height: 17px;
+}
+.cat-tog[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.cat-add {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 14px;
+}
+.cat-add-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cat-add .field-input,
+.cat-add .color-input {
+  height: 44px;
+}
+.cat-add .color-input {
+  width: 48px;
+}
+.cat-add-actions {
+  display: flex;
+  gap: 8px;
+}
+.cat-add-actions .btn-primary {
+  flex: 1;
+  padding: 12px 18px;
+}
+.cat-add-actions .btn-ghost {
+  padding: 12px 18px;
+}
+@media (max-width: 720px) {
+  .cat-modal {
+    padding: 16px;
+  }
+  .cat-add .field-input {
+    font-size: 16px; /* avoids the iOS zoom-on-focus */
+  }
+}

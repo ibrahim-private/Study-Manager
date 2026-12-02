@@ -98,50 +98,57 @@ function scrollDurationSelection() {
   });
 }
 function renderCategoriesModal() {
+  // Column definitions: the header icons and the per-row toggles are generated from the same list so they always line up.
+  const cols = [
+    { icon: "graduation-cap", label: "اختبار", title: "تصنيف اختبار", fn: "toggleCategoryIsTest", on: (c) => categoryIsTest(c) },
+    { icon: "pie-chart", label: "التقدم", title: "يُحتسب في التقدم الكلي", fn: "toggleCategoryCountsInOverall", on: (c) => c.countsInOverall !== false },
+    { icon: "clock", label: "مدة", title: "له مدة — الملفات في التصنيف ده ليها مدة (ساعات ودقائق)", fn: "toggleCategoryHasDuration", on: (c) => categoryHasDuration(c) },
+  ];
   return `
   <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
-    <div class="modal-card dash-card" style="width:720px; max-width:95vw; padding:22px; max-height:88vh; display:flex; flex-direction:column;">
-      <div class="modal-title modal-title-tight">إدارة التصنيفات</div>
-      <div style="color:var(--muted); font-size:12px; margin-bottom:16px;">فعّل "تصنيف اختبار" لأي تصنيف فيه اختبارات عايز تسجل عليه درجات وأخطاء (زي كويز أو واجب) — تلقائيًا هيظهر في "قسم الاختبارات". و"يحسب في التقدم الكلي" لو عايز تستبعد تصنيف معين (زي المراجعات) من حاسبة التقدم فوق مع فضل الملفات موجودة عادي. و\"ليه مدة\" بتخلي ملفات التصنيف ده ليها وقت (ساعات ودقائق) تحدده لكل ملف، ويتجمع في رسالة \"الناقص عليك\".</div>
+    <div class="modal-card dash-card cat-modal">
+      <div class="modal-title">إدارة التصنيفات</div>
       ${
         state.categories.length
-          ? `<div style="overflow-y:auto; flex:1; min-height:0; display:flex; flex-direction:column; gap:8px; margin:-4px -4px 18px; padding:4px;">
+          ? `<div class="cat-list">
+        <div class="cat-grid cat-head">
+          <span></span><span></span>
+          ${cols.map((k) => `<span class="cat-head-col" title="${k.title}"><i data-lucide="${k.icon}" class="ico-14"></i>${k.label}</span>`).join("")}
+        </div>
         ${state.categories
           .map(
             (c) => `
-          <div class="manage-row">
+        <div class="cat-grid cat-row">
+          <div class="cat-name">
             <span class="color-dot" style="background:${c.color};"></span>
-            <span class="manage-row-name" title="${esc(c.name)}">${esc(c.name)}</span>
-            <div class="row-8 grow">
-              <div class="cat-pill" data-selected="${categoryIsTest(c)}" style="font-size:11px; padding:5px 9px; flex:1; white-space:nowrap;" onclick="toggleCategoryIsTest('${c.id}')">
-                <i data-lucide="graduation-cap" class="ico-11" style="vertical-align:-2px;"></i> تصنيف اختبار
-              </div>
-              <div class="cat-pill" data-selected="${c.countsInOverall !== false}" style="font-size:11px; padding:5px 9px; flex:1; white-space:nowrap;" onclick="toggleCategoryCountsInOverall('${c.id}')">
-                <i data-lucide="pie-chart" class="ico-11" style="vertical-align:-2px;"></i> يحسب في التقدم الكلي
-              </div>
-              <div class="cat-pill" data-selected="${categoryHasDuration(c)}" title="الملفات في التصنيف ده ليها مدة (ساعات ودقائق)" style="font-size:11px; padding:5px 9px; flex:1; white-space:nowrap;" onclick="toggleCategoryHasDuration('${c.id}')">
-                <i data-lucide="clock" class="ico-11" style="vertical-align:-2px;"></i> ليه مدة
-              </div>
-            </div>
-            <button onclick="openCategoryEdit('${c.id}')" title="تعديل الاسم واللون" class="icon-btn">
-              <i data-lucide="pencil" class="ico-14"></i>
+            <span class="cat-name-text" title="${esc(c.name)}">${esc(c.name)}</span>
+          </div>
+          <div class="cat-actions">
+            <button onclick="openCategoryEdit('${c.id}')" title="تعديل الاسم واللون" aria-label="تعديل" class="icon-btn cat-act">
+              <i data-lucide="pencil" class="ico-15"></i>
             </button>
-            <button onclick="deleteCategory('${c.id}')" title="حذف" class="icon-btn danger">
-              <i data-lucide="trash-2" class="ico-14"></i>
+            <button onclick="deleteCategory('${c.id}')" title="حذف" aria-label="حذف" class="icon-btn cat-act danger">
+              <i data-lucide="trash-2" class="ico-15"></i>
             </button>
-          </div>`,
+          </div>
+          ${cols
+            .map(
+              (k) => `<button type="button" class="cat-tog" aria-pressed="${k.on(c)}" title="${k.title}" aria-label="${k.title}" onclick="${k.fn}('${c.id}')"><i data-lucide="${k.icon}"></i></button>`,
+            )
+            .join("")}
+        </div>`,
           )
           .join("")}
       </div>`
           : `<div class="empty-state compact" style="margin-bottom:18px;">لسه معملتش أي تصنيف</div>`
       }
-      <div style="flex-shrink:0;">
+      <div class="cat-add">
         <label class="field-label">تصنيف جديد</label>
-        <div style="display:flex; gap:8px; margin-bottom:16px;">
-          <input id="new-cat-name" class="field-input" placeholder="مثال: كويز، مذاكرة، ملخص..." style="flex:1;">
+        <div class="cat-add-row">
+          <input id="new-cat-name" class="field-input" placeholder="مثال: كويز، مذاكرة، ملخص..." style="flex:1; min-width:0;">
           <input id="new-cat-color" type="color" value="#5AA9E6" class="color-input">
         </div>
-        <div class="modal-actions">
+        <div class="cat-add-actions">
           <button class="btn-ghost" onclick="closeModal()">تم</button>
           <button class="btn-primary" onclick="addCategory()">إضافة</button>
         </div>
