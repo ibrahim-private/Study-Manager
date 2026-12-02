@@ -192,20 +192,11 @@ function renderCategoryEditModal(m) {
              onkeydown="if(event.key==='Enter') submitCategoryEdit('${cat.id}')">
 
       <label class="field-label field-label-lg">اللون</label>
-      <div class="row-8" style="margin-bottom:12px;">
-        <input id="edit-cat-color" type="color" value="${cat.color}" class="color-input">
-        <div class="pill-row" style="margin-bottom:0;">
-          ${SUBJECT_PALETTE.map(
-            (c) =>
-              `<div class="swatch" data-color="${c}" style="background:${c};" title="${c}" onclick="document.getElementById('edit-cat-color').value='${c}'"></div>`,
-          ).join("")}
-        </div>
-      </div>
-      <div class="field-hint" style="margin-bottom:20px;">اختار من الألوان الجاهزة أو افتح منتقي الألوان لأي لون تاني.</div>
+      ${palettePickerHTML("edit-cat-color", cat.color)}
 
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="submitCategoryEdit('${cat.id}')">حفظ</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;

@@ -61,8 +61,8 @@ function renderMistakeModal(m) {
       <textarea id="mistake-text" class="field-input" rows="3" placeholder="اكتب نص السؤال أو أي تفاصيل عن الغلطة..." style="margin-bottom:20px; resize:vertical;">${existing ? esc(existing.text || "") : ""}</textarea>
 
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="submitMistake('${m.folderId || ""}','${m.fileId || ""}','${m.mistakeId || ""}')">حفظ</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;
@@ -141,8 +141,8 @@ function renderMistakeTypesModal() {
         <input id="new-mtype-color" type="color" value="#5AA9E6" class="color-input">
       </div>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">تم</button>
         <button class="btn-primary" onclick="addMistakeType()">إضافة</button>
+        <button class="btn-ghost" onclick="closeModal()">تم</button>
       </div>
     </div>
   </div>`;
@@ -198,7 +198,7 @@ function renderMistakeRow(m) {
   const loc = resolveMistakeLocation(m);
   let dateStr = "";
   try {
-    dateStr = new Date(m.createdAt).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+    dateStr = new Date(m.createdAt).toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" });
   } catch (e) {}
   return `
     <div style="display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border-soft); border-radius:10px;">

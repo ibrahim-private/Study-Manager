@@ -98,12 +98,18 @@ function scrollDurationSelection() {
   });
 }
 function renderCategoriesModal() {
-  // Column definitions: the header icons and the per-row toggles are generated from the same list so they always line up.
-  const cols = [
-    { icon: "graduation-cap", label: "اختبار", title: "تصنيف اختبار", fn: "toggleCategoryIsTest", on: (c) => categoryIsTest(c) },
-    { icon: "pie-chart", label: "التقدم", title: "يُحتسب في التقدم الكلي", fn: "toggleCategoryCountsInOverall", on: (c) => c.countsInOverall !== false },
-    { icon: "clock", label: "مدة", title: "له مدة — الملفات في التصنيف ده ليها مدة (ساعات ودقائق)", fn: "toggleCategoryHasDuration", on: (c) => categoryHasDuration(c) },
+  const options = [
+    { fn: "toggleCategoryIsTest", label: "تصنيف اختبار", hint: "درجات وأخطاء، ويظهر في قسم الاختبارات", on: (c) => categoryIsTest(c) },
+    { fn: "toggleCategoryCountsInOverall", label: "يُحتسب في التقدم الكلي", hint: "يدخل في حاسبة التقدم في الرئيسية", on: (c) => c.countsInOverall !== false },
+    { fn: "toggleCategoryHasDuration", label: "له مدة", hint: "ساعات ودقائق لكل ملف في التصنيف", on: (c) => categoryHasDuration(c) },
   ];
+  const summary = (c) => {
+    const parts = [];
+    if (categoryIsTest(c)) parts.push("اختبار");
+    if (c.countsInOverall !== false) parts.push("في التقدم");
+    if (categoryHasDuration(c)) parts.push("له مدة");
+    return parts.length ? parts.join(" · ") : "بدون خيارات مفعّلة";
+  };
   return `
   <div class="modal-overlay" onclick="if(event.target===this) closeModal()">
     <div class="modal-card dash-card cat-modal">
@@ -111,46 +117,49 @@ function renderCategoriesModal() {
       ${
         state.categories.length
           ? `<div class="cat-list">
-        <div class="cat-grid cat-head">
-          <span></span><span></span>
-          ${cols.map((k) => `<span class="cat-head-col" title="${k.title}"><i data-lucide="${k.icon}" class="ico-14"></i>${k.label}</span>`).join("")}
-        </div>
         ${state.categories
-          .map(
-            (c) => `
-        <div class="cat-grid cat-row">
-          <div class="cat-name">
-            <span class="color-dot" style="background:${c.color};"></span>
-            <span class="cat-name-text" title="${esc(c.name)}">${esc(c.name)}</span>
-          </div>
-          <div class="cat-actions">
-            <button onclick="openCategoryEdit('${c.id}')" title="تعديل الاسم واللون" aria-label="تعديل" class="icon-btn cat-act">
-              <i data-lucide="pencil" class="ico-15"></i>
+          .map((c) => {
+            const open = !!catExpanded[c.id];
+            return `
+        <div class="cat-item">
+          <div class="cat-item-main">
+            <button type="button" class="cat-item-name" aria-expanded="${open}" onclick="toggleCatExpand('${c.id}')">
+              <span class="color-dot" style="background:${c.color};"></span>
+              <span class="cat-item-text">
+                <span class="cat-name-text">${esc(c.name)}</span>
+                <span class="cat-summary">${summary(c)}</span>
+              </span>
+              <i data-lucide="${open ? "chevron-up" : "chevron-down"}" class="cat-chevron"></i>
             </button>
-            <button onclick="deleteCategory('${c.id}')" title="حذف" aria-label="حذف" class="icon-btn cat-act danger">
-              <i data-lucide="trash-2" class="ico-15"></i>
-            </button>
+            <button type="button" class="tap-btn" aria-label="خيارات ${esc(c.name)}" onclick="openCategorySheet('${c.id}')"><i data-lucide="more-vertical"></i></button>
           </div>
-          ${cols
-            .map(
-              (k) => `<button type="button" class="cat-tog" aria-pressed="${k.on(c)}" title="${k.title}" aria-label="${k.title}" onclick="${k.fn}('${c.id}')"><i data-lucide="${k.icon}"></i></button>`,
-            )
-            .join("")}
-        </div>`,
-          )
+          ${
+            open
+              ? `<div class="cat-options">
+            ${options
+              .map(
+                (o) => `<button type="button" class="opt-row" role="switch" aria-checked="${o.on(c)}" onclick="catToggle('${o.fn}','${c.id}')">
+              <span class="opt-text"><span class="opt-label">${o.label}</span><span class="opt-hint">${o.hint}</span></span>
+              <span class="sw"></span>
+            </button>`,
+              )
+              .join("")}
+          </div>`
+              : ""
+          }
+        </div>`;
+          })
           .join("")}
       </div>`
           : `<div class="empty-state compact" style="margin-bottom:18px;">لسه معملتش أي تصنيف</div>`
       }
       <div class="cat-add">
         <label class="field-label">تصنيف جديد</label>
-        <div class="cat-add-row">
-          <input id="new-cat-name" class="field-input" placeholder="مثال: كويز، مذاكرة، ملخص..." style="flex:1; min-width:0;">
-          <input id="new-cat-color" type="color" value="#5AA9E6" class="color-input">
-        </div>
+        <input id="new-cat-name" class="field-input cat-add-name" placeholder="مثال: كويز، مذاكرة، ملخص..." onkeydown="if(event.key==='Enter') addCategory()">
+        ${palettePickerHTML("new-cat-color", CATEGORY_PALETTE[3])}
         <div class="cat-add-actions">
-          <button class="btn-ghost" onclick="closeModal()">تم</button>
           <button class="btn-primary" onclick="addCategory()">إضافة</button>
+          <button class="btn-ghost" onclick="closeModal()">تم</button>
         </div>
       </div>
     </div>

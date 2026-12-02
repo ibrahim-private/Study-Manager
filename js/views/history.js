@@ -150,7 +150,7 @@ function renderHistory() {
 function formatDateLabel(dateStr) {
   const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
-  let label = dt.toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  let label = dt.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
   const today = todayStr();
   const yestD = new Date();
   yestD.setDate(yestD.getDate() - 1);

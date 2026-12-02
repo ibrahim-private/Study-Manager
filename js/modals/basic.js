@@ -33,8 +33,8 @@ function renderHistoryEditModal(m) {
       <label class="field-label">الساعة</label>
       <input id="hist-time-input" type="time" class="field-input" value="${esc(h.time || "")}" style="margin-bottom:20px;">
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="saveHistoryEdit('${h.id}')">حفظ</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;
@@ -84,8 +84,8 @@ function renderPlatformModal(m) {
       <input id="platform-link-input" class="field-input" placeholder="https://..." value="${editing ? esc(p.link || "") : ""}">
       <div style="color:var(--faint); font-size:11px; margin-top:6px; margin-bottom:20px;">لو حطيته، الدوس على المنصة في الرئيسية هيوديك عليه في تاب جديد</div>
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="${editing ? `submitPlatformEdit('${p.id}')` : "submitPlatform()"}">${editing ? "حفظ" : "إضافة"}</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;
@@ -254,8 +254,8 @@ function renderSubjectModal() {
       </div>
       ${state.platforms.length === 0 ? `<div style="color:var(--faint); font-size:11px; margin-top:-14px; margin-bottom:16px;">لسه مفيش منصات — تقدر تضيفها من الرئيسية</div>` : ""}
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="submitSubject()">إضافة</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;
@@ -290,8 +290,8 @@ function renderFolderModal(m) {
       <label class="field-label">اسم الفولدر</label>
       <input id="folder-name-input" class="field-input" placeholder="مثال: المحاضرات، الواجبات..." value="${existing ? esc(existing.name) : ""}" style="margin-bottom:20px;">
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="submitFolder('${subj.id}', ${m.parentFolderId ? `'${m.parentFolderId}'` : "null"}, ${existing ? `'${existing.id}'` : "null"})">${existing ? "حفظ" : "إضافة"}</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;

@@ -15,11 +15,11 @@ function renderAuthScreen() {
       </div>
 
       <label class="field-label">الإيميل</label>
-      <input id="auth-email" type="email" class="field-input" placeholder="example@email.com" style="margin-bottom:14px;" onkeydown="authFieldsOnEnter(event)">
+      <input id="auth-email" type="email" autocomplete="email" inputmode="email" class="field-input" placeholder="example@email.com" style="margin-bottom:14px;" onkeydown="authFieldsOnEnter(event)">
 
       <label class="field-label">الباسورد</label>
       <div style="position:relative; margin-bottom:8px;">
-        <input id="auth-password" type="${state.authPwVisible ? "text" : "password"}" class="field-input" placeholder="6 حروف/أرقام على الأقل" style="padding-left:40px;" onkeydown="authFieldsOnEnter(event)">
+        <input id="auth-password" type="${state.authPwVisible ? "text" : "password"}" autocomplete="${isSignup ? "new-password" : "current-password"}" class="field-input" placeholder="6 حروف/أرقام على الأقل" style="padding-left:40px;" onkeydown="authFieldsOnEnter(event)">
         <button type="button" onclick="togglePasswordVisibility()" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); background:none; border:none; color:var(--muted); cursor:pointer; display:flex; align-items:center; padding:4px;">
           <i id="auth-pw-toggle-icon" data-lucide="${state.authPwVisible ? "eye-off" : "eye"}" style="width:16px;height:16px;"></i>
         </button>

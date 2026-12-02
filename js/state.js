@@ -66,7 +66,7 @@ function todayStr() {
 function todayFormatted() {
   const d = new Date();
   try {
-    return d.toLocaleDateString("ar-EG", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    return d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
   } catch (e) {
     return d.toLocaleDateString();
   }

@@ -67,9 +67,9 @@ function renderActualTimeModal(m) {
       <label class="field-label">خدت قد إيه فعليًا؟</label>
       ${durationPickerHTML()}
       <div class="modal-actions" style="margin-top:18px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="confirmActualTime(false)">تأكيد وإكمال</button>
         <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-ghost" onclick="confirmActualTime(true)">إكمال من غير وقت</button>
-        <button class="btn-primary" onclick="confirmActualTime(false)">تأكيد وإكمال</button>
       </div>
     </div>
   </div>`;

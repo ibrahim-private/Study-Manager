@@ -57,8 +57,8 @@ function renderGradeModal(m) {
       <div style="font-size:11px; color:var(--faint); margin-bottom:20px;">اكتب اسم أي تقسيمة عايزها (سهل، متوسط، اختيار من متعدد...) وعدد أسئلتها وعدد الغلط فيها بس — هنحسب الصح تلقائي.</div>
 
       <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
         <button class="btn-primary" onclick="submitGrade('${m.subjectId || ""}','${m.folderId || ""}','${m.fileId || ""}')">حفظ</button>
+        <button class="btn-ghost" onclick="closeModal()">إلغاء</button>
       </div>
     </div>
   </div>`;
