@@ -909,3 +909,108 @@ input[type="date"].field-input {
     box-shadow: 0 0 0 3px var(--accent);
   }
 }
+
+/* ---------------- mobile bottom navigation ----------------
+   Mobile only (<= 720px, same breakpoint the explorer already uses). Desktop keeps the top tabs untouched. */
+.bottom-nav {
+  display: none;
+}
+@media (max-width: 720px) {
+  :root {
+    --bn-h: 64px;
+    --bn-safe: env(safe-area-inset-bottom, 0px);
+  }
+  .desktop-tabs,
+  .settings-btn--home-only {
+    display: none !important;
+  }
+  .app-shell {
+    padding-bottom: calc(60px + var(--bn-h) + var(--bn-safe)) !important;
+  }
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45; /* above page content / to-top button (40), below modals (50) */
+    height: calc(var(--bn-h) + var(--bn-safe));
+    padding: 0 env(safe-area-inset-right, 0px) var(--bn-safe) env(safe-area-inset-left, 0px);
+    background: var(--surface);
+    border-top: 1px solid var(--border-soft);
+  }
+  .bn-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 10px 0 0;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    cursor: pointer;
+    min-width: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bn-item svg {
+    width: 22px;
+    height: 22px;
+  }
+  .bn-label {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bn-item[aria-current="page"] {
+    color: var(--accent);
+  }
+  .bn-item[aria-current="page"]:not(.bn-home)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 24px;
+    height: 3px;
+    border-radius: 0 0 3px 3px;
+    background: var(--accent);
+  }
+  /* raised centre Home button */
+  .bn-fab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-top: -34px; /* 10px item padding + 24px overhang above the bar */
+    border-radius: 50%;
+    background: var(--surface-3);
+    color: var(--accent);
+    border: 4px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .bn-fab svg {
+    width: 26px;
+    height: 26px;
+  }
+  .bn-home[aria-current="page"] .bn-fab {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(109, 94, 240, 0.4);
+  }
+  /* keep floating controls clear of the bar */
+  .to-top-btn {
+    left: 16px;
+    bottom: calc(var(--bn-h) + var(--bn-safe) + 16px);
+  }
+  .selection-bar {
+    bottom: calc(var(--bn-h) + var(--bn-safe) + 32px) !important;
+    max-width: calc(100vw - 24px);
+  }
+}
