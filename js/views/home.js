@@ -1,90 +1,43 @@
 /* ---------------- HOME VIEW ---------------- */
 
 function renderDueReviewsSection() {
-  const all = getDueReviews();
-  const q = reviewQuery.trim().toLowerCase();
-  const due = all.filter(
-    (d) =>
-      (!reviewSubject || d.subj.id === reviewSubject) &&
-      (reviewStage === "" || String(d.stage) === reviewStage) &&
-      (!q || (d.file.title || "").toLowerCase().includes(q)),
-  );
-  const subjectsInDue = [];
-  all.forEach((d) => {
-    if (!subjectsInDue.some((s) => s.id === d.subj.id)) subjectsInDue.push(d.subj);
-  });
-  const stagesInDue = [...new Set(all.map((d) => d.stage))].sort();
-  const groups = [];
-  due.forEach((d) => {
-    let g = groups.find((x) => x.subj.id === d.subj.id);
-    if (!g) groups.push((g = { subj: d.subj, items: [] }));
-    g.items.push(d);
-  });
-  const chip = (label, selected, onclick) => `<button type="button" class="cat-pill chip" data-selected="${selected}" onclick="${onclick}">${label}</button>`;
+  const due = getDueReviews();
   return `
     <div class="dash-card" style="padding:18px; margin-bottom:20px;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
         <div style="font-weight:800; font-size:16px; display:flex; align-items:center; gap:8px;">
           <i data-lucide="brain" style="width:17px;height:17px; color:var(--success);"></i> مراجعات مستحقة
         </div>
-        ${all.length > 0 ? `<span class="mono t-faint-sm">${due.length === all.length ? all.length : `${due.length} من ${all.length}`} ${all.length === 1 ? "مراجعة" : "مراجعات"}</span>` : ""}
+        ${due.length > 0 ? `<span class="mono t-faint-sm">${due.length} ${due.length === 1 ? "مراجعة" : "مراجعات"}</span>` : ""}
       </div>
       ${
-        all.length === 0
+        due.length === 0
           ? `
         <div style="text-align:center; color:var(--faint); padding:20px 20px; border:1.5px dashed var(--border); border-radius:12px;">
           <div style="font-size:13px;">مفيش مراجعات مستحقة دلوقتي — هتظهر هنا تلقائي بعد يوم، 3 أسابيع، وشهر من إنجاز كل ملف</div>
         </div>
       `
           : `
-        <input id="rev-search" type="search" class="field-input rev-search" placeholder="ابحث في المراجعات..." value="${esc(reviewQuery)}" oninput="setReviewQuery(this.value)">
-        ${
-          subjectsInDue.length > 1
-            ? `<div class="chip-row" aria-label="المادة">${chip("كل المواد", !reviewSubject, "setReviewSubject('')")}${subjectsInDue.map((s) => chip(esc(s.name), reviewSubject === s.id, `setReviewSubject('${s.id}')`)).join("")}</div>`
-            : ""
-        }
-        ${
-          stagesInDue.length > 1
-            ? `<div class="chip-row" aria-label="الجولة">${chip("كل الجولات", reviewStage === "", "setReviewStage('')")}${stagesInDue.map((st) => chip(esc(REVIEW_STAGE_LABELS[st] || "مراجعة"), reviewStage === String(st), `setReviewStage('${st}')`)).join("")}</div>`
-            : ""
-        }
-        ${
-          due.length === 0
-            ? `<div class="empty-state compact">مفيش مراجعات مطابقة للفلتر ده</div>`
-            : groups
-                .map((g) => {
-                  const collapsed = !!reviewCollapsed[g.subj.id];
-                  return `
-        <div class="rev-group">
-          <button type="button" class="rev-group-head" aria-expanded="${!collapsed}" onclick="toggleReviewGroup('${g.subj.id}')">
-            <span class="cat-prog-dot" style="background:${esc(g.subj.color)};"></span>
-            <span class="rev-group-name">${esc(g.subj.name)}</span>
-            <span class="mono t-muted-sm">${g.items.length}</span>
-            <i data-lucide="${collapsed ? "chevron-down" : "chevron-up"}" class="cat-chevron"></i>
-          </button>
-          ${
-            collapsed
-              ? ""
-              : `<div class="rev-items">${g.items
-                  .map(
-                    (d) => `
-            <div class="file-row rev-row" onclick="goToFileInExplorer('${d.subj.id}','${d.folder.id}','${d.file.id}')">
-              <div class="grow">
-                <div class="rev-title">${esc(d.file.title)}</div>
-                <div class="rev-meta">
-                  <span class="badge" style="background:var(--success-soft); color:var(--success);">${esc(REVIEW_STAGE_LABELS[d.stage] || "مراجعة")}</span>
-                  <span class="t-faint-sm">${esc(d.folder.name)}</span>
-                </div>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          ${due
+            .map(
+              (d) => `
+          <div class="file-row" style="display:flex; align-items:center; gap:12px; padding:11px 12px; border:1px solid var(--border-soft); border-radius:11px; cursor:pointer;" onclick="goToFileInExplorer('${d.subj.id}','${d.folder.id}','${d.file.id}')">
+            <div style="width:22px; height:22px; border-radius:7px; background:var(--success-soft); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="brain" style="width:13px;height:13px; color:var(--success);"></i>
+            </div>
+            <div class="grow">
+              <div style="font-weight:600; font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(d.file.title)}</div>
+              <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                <span class="badge" style="background:var(--success-soft); color:var(--success);">${esc(REVIEW_STAGE_LABELS[d.stage] || "مراجعة")}</span>
+                <span class="t-faint-sm">${esc(d.subj.name)} / ${esc(d.folder.name)}</span>
               </div>
-              <button type="button" class="rev-done" title="راجعتها" aria-label="راجعتها: ${esc(d.file.title)}" onclick="event.stopPropagation(); markReviewDone('${d.subj.id}','${d.folder.id}','${d.file.id}')"><i data-lucide="check"></i></button>
-            </div>`,
-                  )
-                  .join("")}</div>`
-          }
-        </div>`;
-                })
-                .join("")
-        }
+            </div>
+            <button onclick="event.stopPropagation(); markReviewDone('${d.subj.id}','${d.folder.id}','${d.file.id}')" class="btn-primary" style="padding:7px 14px; font-size:12.5px; flex-shrink:0;">راجعتها</button>
+          </div>`,
+            )
+            .join("")}
+        </div>
       `
       }
     </div>`;
@@ -185,11 +138,11 @@ function renderSettingsView() {
       <div class="dash-card" style="padding:18px;">
         <div class="modal-title" style="margin-bottom:14px;">تغيير كلمة السر</div>
         <label class="field-label">كلمة السر الحالية</label>
-        <div style="margin-bottom:14px;">${passwordFieldHTML("pw-current", "current-password")}</div>
+        <input id="pw-current" type="password" class="field-input" style="margin-bottom:14px;">
         <label class="field-label">كلمة السر الجديدة</label>
-        <div style="margin-bottom:14px;">${passwordFieldHTML("pw-new", "new-password", "6 حروف/أرقام على الأقل")}</div>
+        <input id="pw-new" type="password" class="field-input" placeholder="6 حروف/أرقام على الأقل" style="margin-bottom:14px;">
         <label class="field-label">تأكيد كلمة السر الجديدة</label>
-        <div style="margin-bottom:14px;">${passwordFieldHTML("pw-confirm", "new-password")}</div>
+        <input id="pw-confirm" type="password" class="field-input" style="margin-bottom:14px;">
         ${
           state.settingsPwMsg
             ? `<div style="font-size:12.5px; margin-bottom:12px; color:${state.settingsPwMsgType === "success" ? "var(--success)" : "#F2795B"};">${esc(state.settingsPwMsg)}</div>`
@@ -281,7 +234,63 @@ function renderHome() {
         : ""
     }
 
-    <div class="dash-card" style="padding:18px; margin-bottom:16px;">
+    <div class="dash-card" style="padding:20px; margin-bottom:20px;">
+      <div class="row-between" style="margin-bottom:16px;">
+        <div style="font-weight:800; font-size:15px;">التقدم الكلي في الدراسة</div>
+        <button onclick="openModal({type:'categories'})" class="btn-ghost btn-sm row">
+          <i data-lucide="settings-2" class="ico-13"></i> إدارة التصنيفات
+        </button>
+      </div>
+      <div style="display:flex; align-items:center; gap:22px; flex-wrap:wrap; margin-bottom:${o.categories.length ? "18px" : "0"};">
+        <div style="display:flex; align-items:center; gap:16px;">
+          ${ringHTML(o.pct, "var(--success)", 88, 9)}
+          <div>
+            <div style="color:var(--muted); font-size:13px; margin-bottom:2px;">نسبة إنجاز كل الملفات</div>
+            <div style="font-size:26px; font-weight:800;">${o.pct}%</div>
+          </div>
+        </div>
+        <div style="width:1px; align-self:stretch; background:var(--border);"></div>
+        <div style="display:flex; gap:22px; flex-wrap:wrap;">
+          <div><div class="t-muted">مكتملة</div><div class="mono" style="font-size:22px; font-weight:600; color:var(--success);">${o.done}</div></div>
+          <div><div class="t-muted">متبقية</div><div class="mono" style="font-size:22px; font-weight:600; color:var(--warning);">${o.remaining}</div></div>
+          <div><div class="t-muted">إجمالي الملفات</div><div class="mono" style="font-size:22px; font-weight:600;">${o.total}</div></div>
+        </div>
+      </div>
+      ${
+        o.categories.length
+          ? `
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; padding-top:16px; border-top:1px solid var(--border-soft);">
+        ${o.categories
+          .map((c) => {
+            const color = getCategoryColor(c.name);
+            return `
+          <div>
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <span style="font-size:12.5px; font-weight:600; display:flex; align-items:center; gap:6px;">
+                <span style="width:9px;height:9px;border-radius:50%;background:${color}; flex-shrink:0;"></span>
+                ${esc(c.name)}
+              </span>
+              <span class="mono t-muted-sm">${c.done} من ${c.total}</span>
+            </div>
+            <div class="mini-bar"><div style="width:${c.pct}%; background:${color};"></div></div>
+          </div>`;
+          })
+          .join("")}
+      </div>`
+          : ""
+      }
+      ${
+        o.excludedCategoryCount > 0
+          ? `<div onclick="openModal({type:'categories'})" style="cursor:pointer; opacity:0.55; font-size:11px; color:var(--muted); margin-top:12px; display:flex; align-items:center; gap:5px;">
+              <i data-lucide="eye-off" class="ico-11"></i> ${excludedCategoriesLabel(o.excludedCategoryCount)}
+            </div>`
+          : ""
+      }
+    </div>
+
+    ${missingSectionHTML()}
+
+    <div class="dash-card" style="padding:18px;">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:10px;">
         <div style="font-weight:800; font-size:16px;">مهامي المختارة</div>
         <button onclick="openModal({type:'import'})" class="btn-primary" style="display:flex; align-items:center; gap:6px;">
@@ -336,52 +345,6 @@ function renderHome() {
       `
       }
     </div>
-
-    <div class="dash-card" style="padding:18px; margin-bottom:16px;">
-      <div class="row-between" style="margin-bottom:14px;">
-        <div style="font-weight:800; font-size:16px;">التقدم الكلي في الدراسة</div>
-        <button onclick="openModal({type:'categories'})" class="btn-ghost btn-sm row">
-          <i data-lucide="settings-2" class="ico-13"></i> إدارة التصنيفات
-        </button>
-      </div>
-      <div class="home-progress">
-        ${ringHTML(o.pct, "var(--success)", 80, 9)}
-        <div class="home-stats">
-          <div><div class="t-muted">مكتملة</div><div class="mono stat-num" style="color:var(--success);">${o.done}</div></div>
-          <div><div class="t-muted">متبقية</div><div class="mono stat-num" style="color:var(--warning);">${o.remaining}</div></div>
-          <div><div class="t-muted">الإجمالي</div><div class="mono stat-num">${o.total}</div></div>
-        </div>
-      </div>
-      ${
-        o.categories.length
-          ? `
-      <div class="cat-prog-list">
-        ${o.categories
-          .map((c) => {
-            const color = getCategoryColor(c.name);
-            return `
-        <div class="cat-prog-row">
-          <div class="cat-prog-head">
-            <span class="cat-prog-name"><span class="cat-prog-dot" style="background:${color};"></span>${esc(c.name)}</span>
-            <span class="mono t-muted-sm">${c.done}/${c.total} · ${c.pct}%</span>
-          </div>
-          <div class="mini-bar"><div style="width:${c.pct}%; background:${color};"></div></div>
-        </div>`;
-          })
-          .join("")}
-      </div>`
-          : ""
-      }
-      ${
-        o.excludedCategoryCount > 0
-          ? `<div onclick="openModal({type:'categories'})" style="cursor:pointer; font-size:12px; color:var(--muted); margin-top:12px; display:flex; align-items:center; gap:5px; min-height:32px;">
-              <i data-lucide="eye-off" class="ico-12"></i> ${excludedCategoriesLabel(o.excludedCategoryCount)}
-            </div>`
-          : ""
-      }
-    </div>
-
-    ${missingSectionHTML()}
   `;
 }
 

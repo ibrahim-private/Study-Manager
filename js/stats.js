@@ -177,7 +177,7 @@ function missingSubjectGroupHTML(g) {
   const expanded = !!state.missingExpandedSubjects[g.subject.id];
   return `
   <div style="border:1px solid var(--border-soft); border-radius:11px; margin-bottom:8px; overflow:hidden;">
-    <div onclick="toggleMissingSubject('${g.subject.id}')" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; min-height:48px; cursor:pointer;">
+    <div onclick="toggleMissingSubject('${g.subject.id}')" style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; cursor:pointer;">
       <div class="row-8">
         <span style="width:9px;height:9px;border-radius:50%;background:${esc(g.subject.color)}; flex-shrink:0;"></span>
         <span style="font-weight:700; font-size:13.5px;">${esc(g.subject.name)}</span>
@@ -209,10 +209,7 @@ function missingSectionHTML() {
     ${
       groups.length === 0
         ? `<div class="empty-state compact">مفيش ملفات ناقصة — كل حاجة مسجّلة كمكتملة 🎉</div>`
-        : (missingSectionOpen ? groups : groups.slice(0, 2)).map(missingSubjectGroupHTML).join("") +
-          (groups.length > 2
-            ? `<button type="button" class="btn-ghost tap-wide" onclick="toggleMissingSection()">${missingSectionOpen ? "طي القائمة" : `عرض كل المواد (${groups.length})`}</button>`
-            : "")
+        : groups.map(missingSubjectGroupHTML).join("")
     }
   </div>`;
 }

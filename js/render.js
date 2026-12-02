@@ -72,6 +72,12 @@ function render() {
     <!-- titlebar -->
     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
       <div style="display:flex; align-items:center; gap:12px;">
+        <div style="display:flex; gap:6px;">
+          <span style="width:11px;height:11px;border-radius:50%;background:#EE6A5F;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#F5BD4F;"></span>
+          <span style="width:11px;height:11px;border-radius:50%;background:#61C554;"></span>
+        </div>
+        <div style="width:1px; height:20px; background:var(--border);"></div>
         <div style="font-weight:800; font-size:17px;">مكتبة الدراسة</div>
       </div>
       <div class="desktop-tabs" style="display:flex; gap:6px; background:var(--surface); border:1px solid var(--border-soft); border-radius:12px; padding:4px; overflow-x:auto; max-width:100%;">
@@ -107,7 +113,6 @@ function render() {
     ${state.modal ? renderModal() : ""}
     ${state.view === "explorer" && state.selectedItems.length > 0 ? renderSelectionBar() : ""}
     ${renderBottomNav()}
-    ${renderActionSheet()}
   `;
   if (window.lucide) lucide.createIcons();
   if (state.modal) focusModalInput();
